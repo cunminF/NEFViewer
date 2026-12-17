@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.SdCard
 import androidx.compose.material3.Button
@@ -35,6 +36,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,6 +60,7 @@ fun NewProjectScreen(
     val treeLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree()
     ) { uri -> uri?.let { vm.pickTree(it) } }
+    var showDateTimeSelection by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -182,6 +188,20 @@ fun NewProjectScreen(
                             style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier.weight(1f),
                         )
+                        TextButton(onClick = { vm.selectAll() }) { Text("全选") }
+                        TextButton(onClick = { vm.selectNone() }) { Text("全不选") }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        OutlinedButton(
+                            onClick = { showDateTimeSelection = true },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(Icons.Default.DateRange, contentDescription = null)
+                            Text("按拍摄日期 / 时间", Modifier.padding(start = 8.dp))
+                        }
                         TextButton(onClick = { vm.toggleRangeMode() }) {
                             Text(
                                 if (vm.rangeMode) "退出区间" else "区间选择",
@@ -189,8 +209,6 @@ fun NewProjectScreen(
                                 else MaterialTheme.colorScheme.onSurface,
                             )
                         }
-                        TextButton(onClick = { vm.selectAll() }) { Text("全选") }
-                        TextButton(onClick = { vm.selectNone() }) { Text("全不选") }
                     }
                     if (vm.rangeMode) {
                         Text(
@@ -278,5 +296,13 @@ fun NewProjectScreen(
                 }
             }
         }
+    }
+
+    if (showDateTimeSelection) {
+        DateTimeSelectionDialog(
+            files = vm.files,
+            onDismiss = { showDateTimeSelection = false },
+            onApply = vm::selectMatching,
+        )
     }
 }

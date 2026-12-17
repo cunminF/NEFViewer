@@ -142,6 +142,12 @@ class NewProjectViewModel(app: Application) : AndroidViewModel(app) {
         selected = emptySet()
     }
 
+    fun selectMatching(indices: Set<Int>) {
+        selected = indices
+        rangeAnchor = null
+        rangeMode = false
+    }
+
     fun createProject(onDone: (String) -> Unit) {
         val context = getApplication<Application>()
         val db = AppDatabase.get(context)
